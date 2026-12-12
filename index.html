@@ -93,6 +93,8 @@ nav a{display:inline-block;padding:6px 0;text-decoration:none;font-size:15px;col
 </style>
 <section class="hero" id="top">
   <figure><img src="img/00.jpg" alt="Tramonto sul mare dalla spiaggia della Chiaiolella, con Vivara e Ischia all'orizzonte" style="object-position:35% 50%">
+    <!-- shortcut: vídeo servido pelo CDN do Higgsfield; trocar por arquivo no repositório quando o .mp4 for baixado -->
+    <video id="hv" muted loop playsinline preload="metadata" aria-hidden="true"><source src="https://d8j0ntlcm91z4.cloudfront.net/user_3Ioqz3x7uOYZFMOt6g6LVTDssyv/hf_20261212_222341_dde0a955-f8a2-44a3-b3b6-c9a60b94ddff.mp4" type="video/mp4"></video>
     <div class="hc">
       <span class="eb"><span lang="it">Marina Chiaiolella · Procida</span><span lang="en">Marina Chiaiolella · Procida</span></span>
       <h1>Da Girone</h1>
@@ -351,6 +353,8 @@ header{background:linear-gradient(180deg,rgba(30,25,55,.45),rgba(12,35,64,.2));b
 nav a{font-size:14px;letter-spacing:.06em;font-weight:400}
 .logo{font-size:38px}
 .hero figure img{height:100vh;max-height:none;min-height:560px}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:35% 50%;opacity:0;transition:opacity 1.6s;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.hero video.on{opacity:1}
 .hc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 max(5vw,16px) 10vh}
 .hc h1{font:italic 500 clamp(64px,12vw,148px)/.95 'Cormorant Garamond',Georgia,serif;margin:.05em 0 .15em;text-shadow:0 2px 30px rgba(60,30,60,.35)}
 .hc p{max-width:40ch;margin:0 0 30px;font-size:clamp(16px,1.8vw,19px);color:rgba(255,255,255,.92);text-shadow:0 1px 14px rgba(40,20,50,.4)}
@@ -458,6 +462,15 @@ input,select,textarea{border-radius:4px;font-weight:400}
   document.getElementById('dx').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   if (location.hash === '#prenota') openBook();
+
+  // vídeo do topo: só toca se a pessoa não pediu menos movimento; se falhar, fica o panorama
+  const hv = document.getElementById('hv');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) hv.remove();
+  else {
+    hv.addEventListener('playing', () => hv.classList.add('on'), { once: true });
+    hv.addEventListener('error', () => hv.remove(), true);
+    hv.play().catch(() => {});
+  }
 
   const mn = document.getElementById('mn'), nav = document.getElementById('nav');
   mn.addEventListener('click', () => mn.setAttribute('aria-expanded', nav.classList.toggle('open')));
